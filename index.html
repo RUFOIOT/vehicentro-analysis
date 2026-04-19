@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Vehicentro — Dashboard Ejecutivo 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05080f;--bg2:#0a0f1e;--bg3:#0f1628;
+  --blue:#2563eb;--blue-light:#3b82f6;--cyan:#06b6d4;
+  --green:#10b981;--amber:#f59e0b;--rose:#f43f5e;--purple:#8b5cf6;
+  --white:#f1f5f9;--muted:#64748b;--border:rgba(37,99,235,0.15);
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);overflow-x:hidden}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(5,8,15,0.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);padding:14px 40px;
+  display:flex;justify-content:space-between;align-items:center}
+.nav-brand{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;color:var(--white);
+  display:flex;align-items:center;gap:10px}
+.nav-brand span{color:var(--blue-light)}
+.nav-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.nav-meta{font-size:.72rem;color:var(--muted);letter-spacing:1px}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#05080f,#0a1428,#05080f);
+  padding:60px 40px 40px;border-bottom:1px solid var(--border)}
+.hero-inner{max-width:1300px;margin:0 auto}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.3);
+  color:#93c5fd;font-size:.7rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:20px}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,4vw,3rem);
+  font-weight:700;letter-spacing:-1px;margin-bottom:8px}
+.hero h1 span{color:var(--blue-light)}
+.hero-sub{color:var(--muted);font-size:.92rem;margin-bottom:40px;max-width:700px;line-height:1.7}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:8px}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px 20px;
+  position:relative;overflow:hidden;transition:transform .2s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px}
+.kpi.blue::before{background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.kpi.green::before{background:linear-gradient(90deg,var(--green),#34d399)}
+.kpi.amber::before{background:linear-gradient(90deg,var(--amber),#fbbf24)}
+.kpi.rose::before{background:linear-gradient(90deg,var(--rose),#fb7185)}
+.kpi.purple::before{background:linear-gradient(90deg,var(--purple),#a78bfa)}
+.kpi.cyan::before{background:linear-gradient(90deg,var(--cyan),#67e8f9)}
+.kpi-label{font-size:.68rem;color:var(--muted);font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;margin-bottom:10px}
+.kpi-value{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:700;
+  color:var(--white);line-height:1;margin-bottom:4px}
+.kpi-sub{font-size:.72rem;color:var(--muted)}
+
+/* SECTIONS */
+.section{padding:48px 40px;border-top:1px solid var(--border)}
+.section-inner{max-width:1300px;margin:0 auto}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;
+  color:var(--white);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.section-sub{color:var(--muted);font-size:.82rem;margin-bottom:28px}
+
+/* CHART CARDS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:28px}
+.chart-card h3{font-size:.88rem;font-weight:600;color:var(--white);margin-bottom:20px;
+  display:flex;align-items:center;gap:8px}
+.chart-card h3 .chip{font-size:.65rem;background:rgba(37,99,235,.15);color:#93c5fd;
+  padding:2px 10px;border-radius:100px;font-weight:600;letter-spacing:1px}
+.chart-wrap{position:relative;height:260px}
+.chart-wrap.tall{height:320px}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.data-table th{background:var(--bg3);color:var(--muted);font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;font-size:.68rem;
+  padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.data-table td{padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.04);
+  color:var(--white);vertical-align:middle}
+.data-table tr:hover td{background:rgba(37,99,235,.05)}
+.badge-green{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.3);
+  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.badge-rose{background:rgba(244,63,94,.12);color:#fb7185;border:1px solid rgba(244,63,94,.3);
+  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px}
+.badge-amber{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.3);
+  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px}
+
+/* INSIGHT CARDS */
+.insights-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.insight{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;
+  transition:all .3s}
+.insight:hover{border-color:rgba(37,99,235,.4);transform:translateY(-3px)}
+.insight-icon{font-size:1.8rem;margin-bottom:12px}
+.insight-title{font-weight:700;color:var(--white);margin-bottom:8px;font-size:.92rem}
+.insight-text{font-size:.8rem;color:var(--muted);line-height:1.7}
+
+/* OPENCLAW PROPOSALS */
+.proposals{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.proposal{background:linear-gradient(135deg,var(--bg2),var(--bg3));
+  border:1px solid rgba(37,99,235,.2);border-radius:16px;padding:28px;
+  position:relative;overflow:hidden}
+.proposal::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;
+  background:linear-gradient(180deg,var(--blue),transparent)}
+.proposal-num{font-size:.68rem;font-weight:700;letter-spacing:2px;color:var(--blue-light);
+  text-transform:uppercase;margin-bottom:12px}
+.proposal-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;
+  color:var(--white);margin-bottom:10px}
+.proposal-text{font-size:.8rem;color:var(--muted);line-height:1.7}
+.proposal-tag{display:inline-block;margin-top:14px;background:rgba(37,99,235,.12);
+  color:#93c5fd;font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:100px;
+  border:1px solid rgba(37,99,235,.2)}
+
+/* BAR */
+.bar-list{display:flex;flex-direction:column;gap:10px}
+.bar-item{display:flex;flex-direction:column;gap:4px}
+.bar-label{display:flex;justify-content:space-between;font-size:.75rem}
+.bar-label span:first-child{color:var(--white);font-weight:500;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.bar-label span:last-child{color:var(--muted);flex-shrink:0;margin-left:8px}
+.bar-track{background:rgba(255,255,255,.06);border-radius:4px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .8s ease}
+
+/* FOOTER */
+footer{background:#030509;border-top:1px solid var(--border);
+  padding:28px 40px;display:flex;justify-content:space-between;
+  align-items:center;font-size:.72rem;color:var(--muted)}
+footer span{color:var(--blue-light)}
+
+@media(max-width:768px){
+  nav,footer{padding:14px 16px}
+  .hero,.section{padding:40px 16px}
+  .charts-grid{grid-template-columns:1fr}
+  .kpi-value{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-dot"></div>
+    <div>Vehicentro <span>Dashboard</span></div>
+  </div>
+  <div class="nav-meta">Período: Febrero 2026 · 299 registros analizados · Fuente: Hoja de Ventas oficial</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">📊 Análisis Ejecutivo Completo · Febrero 2026</div>
+    <h1>Inteligencia de <span>Ventas Vehicentro</span></h1>
+    <p class="hero-sub">Dashboard financiero, comercial y estratégico construido sobre 299 transacciones reales. Análisis de revenue, rendimiento por agencia, modelo, vendedor y propuestas de automatización con OpenClaw IA.</p>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi blue">
+        <div class="kpi-label">Revenue Vigente</div>
+        <div class="kpi-value">$6.58M</div>
+        <div class="kpi-sub">99 ventas confirmadas</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-label">Ticket Promedio</div>
+        <div class="kpi-value">$66,434</div>
+        <div class="kpi-sub">Por venta vigente</div>
+      </div>
+      <div class="kpi rose">
+        <div class="kpi-label">Tasa de Cancelación</div>
+        <div class="kpi-value">65.9%</div>
+        <div class="kpi-sub">191 canceladas / 290 ventas</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-label">Agencia Top</div>
+        <div class="kpi-value">YANTZAZA</div>
+        <div class="kpi-sub">$1.53M · 19 ventas</div>
+      </div>
+      <div class="kpi purple">
+        <div class="kpi-label">Vendedor #1</div>
+        <div class="kpi-value">R. Peñarreta</div>
+        <div class="kpi-sub">$1.00M · 12 ventas</div>
+      </div>
+      <div class="kpi cyan">
+        <div class="kpi-label">Producto Estrella</div>
+        <div class="kpi-value">Volqueta T7H</div>
+        <div class="kpi-sub">$959K · 8 unidades</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANÁLISIS FINANCIERO -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-title">💰 Análisis Financiero</div>
+    <div class="section-sub">Composición del revenue por segmento, modelos top y distribución geográfica — solo ventas VIGENTES</div>
+
+    <div class="charts-grid">
+      <!-- Segmentos por Revenue -->
+      <div class="chart-card">
+        <h3>Revenue por Segmento <span class="chip">VIGENTES</span></h3>
+        <div class="chart-wrap"><canvas id="chartSegmento"></canvas></div>
+      </div>
+
+      <!-- Top Modelos -->
+      <div class="chart-card">
+        <h3>Top 10 Modelos por Revenue <span class="chip">USD</span></h3>
+        <div class="chart-wrap tall">
+          <canvas id="chartModelos"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Provincias -->
+      <div class="chart-card">
+        <h3>Revenue por Provincia <span class="chip">TOP 8</span></h3>
+        <div class="chart-wrap"><canvas id="chartProvincias"></canvas></div>
+      </div>
+
+      <!-- Marcas -->
+      <div class="chart-card">
+        <h3>Unidades por Marca <span class="chip">VIGENTES</span></h3>
+        <div class="chart-wrap"><canvas id="chartMarcas"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RENDIMIENTO COMERCIAL -->
+<div class="section" style="background:var(--bg2)">
+  <div class="section-inner">
+    <div class="section-title">🏆 Rendimiento Comercial</div>
+    <div class="section-sub">Performance por agencia y vendedor · Solo ventas vigentes</div>
+
+    <div class="charts-grid">
+      <!-- Top Agencias -->
+      <div class="chart-card">
+        <h3>Revenue por Agencia <span class="chip">TOP 10</span></h3>
+        <div class="bar-list" id="barAgencias"></div>
+      </div>
+
+      <!-- Top Vendedores -->
+      <div class="chart-card">
+        <h3>Top Vendedores <span class="chip">POR REVENUE</span></h3>
+        <div class="bar-list" id="barVendedores"></div>
+      </div>
+    </div>
+
+    <!-- Tabla Vendedores -->
+    <div style="margin-top:24px">
+      <div class="chart-card">
+        <h3>Ranking Completo de Vendedores</h3>
+        <table class="data-table">
+          <thead><tr>
+            <th>#</th><th>Vendedor</th><th>Ventas</th><th>Revenue Total</th><th>Ticket Prom.</th><th>Estado</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Richard Lenin Peñarreta Apolo</td><td>12</td><td>$1,004,825</td><td>$83,735</td><td><span class="badge-green">TOP</span></td></tr>
+            <tr><td>2</td><td>Christian M. Montenegro Aguilar</td><td>4</td><td>$594,616</td><td>$148,654</td><td><span class="badge-green">HIGH</span></td></tr>
+            <tr><td>3</td><td>Jorge P. Zambrano Montaleza</td><td>2</td><td>$500,000</td><td>$250,000</td><td><span class="badge-amber">ELITE</span></td></tr>
+            <tr><td>4</td><td>Wilson M. Zumba Álvarez</td><td>3</td><td>$374,970</td><td>$124,990</td><td><span class="badge-green">HIGH</span></td></tr>
+            <tr><td>5</td><td>Luisa M. Contreras Zambrano</td><td>5</td><td>$362,630</td><td>$72,526</td><td><span class="badge-green">HIGH</span></td></tr>
+            <tr><td>6</td><td>Tania A. Aguilar Sares</td><td>4</td><td>$267,670</td><td>$66,918</td><td><span class="badge-amber">MED</span></td></tr>
+            <tr><td>7</td><td>Justine L. Iturralde Zea</td><td>6</td><td>$232,107</td><td>$38,685</td><td><span class="badge-amber">MED</span></td></tr>
+            <tr><td>8</td><td>Viviana V. Vintimilla Villamar</td><td>5</td><td>$210,671</td><td>$42,134</td><td><span class="badge-amber">MED</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANÁLISIS DE CANCELACIONES -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-title">⚠️ Análisis de Cancelaciones</div>
+    <div class="section-sub">La tasa de cancelación del 65.9% es una alerta crítica que requiere atención inmediata</div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Estado de Transacciones <span class="chip">299 TOTAL</span></h3>
+        <div class="chart-wrap"><canvas id="chartEstados"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Análisis de Impacto Revenue</h3>
+        <div style="padding:10px 0">
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-label"><span>Revenue Vigente (Confirmado)</span><span style="color:#10b981">$6.58M</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:46%;background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+            </div>
+            <div class="bar-item">
+              <div class="bar-label"><span>Revenue Cancelado (Perdido)</span><span style="color:#f43f5e">$7.81M</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:54%;background:linear-gradient(90deg,#f43f5e,#fb7185)"></div></div>
+            </div>
+            <div class="bar-item" style="margin-top:8px">
+              <div class="bar-label"><span>Revenue Bruto Potencial</span><span style="color:#f59e0b">$14.39M</span></div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:24px;padding:16px;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.2);border-radius:10px">
+            <div style="color:#fb7185;font-weight:700;font-size:.85rem;margin-bottom:8px">🚨 Oportunidad de recuperación: $7.81M</div>
+            <div style="color:var(--muted);font-size:.78rem;line-height:1.7">
+              Si se reduce la tasa de cancelación al 40% (nivel estándar del sector),
+              el revenue mensual podría incrementarse en <strong style="color:var(--white)">+$3.2M adicionales</strong>.
+              Prioridad: implementar seguimiento automatizado post-registro con OpenClaw.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS DE MARKETING -->
+<div class="section" style="background:var(--bg2)">
+  <div class="section-inner">
+    <div class="section-title">📣 Insights de Marketing & Clientes</div>
+    <div class="section-sub">Perfil del comprador, sectores económicos y oportunidades de segmentación</div>
+
+    <div class="insights-grid">
+      <div class="insight">
+        <div class="insight-icon">🚛</div>
+        <div class="insight-title">Segmento Dominante: Transporte</div>
+        <div class="insight-text">El sector de "Transporte de Carga por Carretera" representa el mayor grupo comprador con 14 ventas vigentes. Seguido por empleados privados (11) y arrendadoras de vehículos (5). Foco claro en flota comercial.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">⛏️</div>
+        <div class="insight-title">Minería: Alto Ticket Promedio</div>
+        <div class="insight-text">El sector minero (extracción de minerales metálicos) genera 4 ventas con tickets altísimos — Excavadoras SWE375F a $250K c/u. Es el segmento de mayor valor unitario. Estrategia: account management dedicado.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">🌎</div>
+        <div class="insight-title">Yantzaza: Agencia Sorpresa #1</div>
+        <div class="insight-text">La agencia de Yantzaza (Zamora Chinchipe) lidera con $1.53M — superando a Guayaquil y Quito. Impulsada por ventas de cabezales C7H y camionetas 4x4 a empresas mineras y transportistas de la zona.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">⚡</div>
+        <div class="insight-title">Vehículos Eléctricos: Segmento Emergente</div>
+        <div class="insight-text">Se registran 2 ventas de Furgonetas M70L EV (Keyton) en Guayaquil y el modelo eléctrico Lynk & CO 02 con 7 registros. Señal de demanda emergente de movilidad eléctrica — oportunidad de posicionamiento early-mover.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">🏗️</div>
+        <div class="insight-title">Maquinaria: Revenue Premium</div>
+        <div class="insight-text">Solo 5 ventas vigentes de maquinaria (Sunward) generan $1.05M — el 16% del revenue total. Ticket promedio $210K. Canal B2B de alto valor con clientes constructoras y mineras. Potencial de expansión.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-icon">👥</div>
+        <div class="insight-title">Clientes Corporativos vs. Persona Natural</div>
+        <div class="insight-text">~60% de compradores son empresas (S.A., CIA. LTDA., S.A.S.) vs. 40% persona natural. Los corporativos generan tickets más altos. Estrategia: programa de fidelización y crédito empresarial diferenciado.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANÁLISIS TÉCNICO -->
+<div class="section">
+  <div class="section-inner">
+    <div class="section-title">⚙️ Análisis Técnico del Portafolio</div>
+    <div class="section-sub">Composición del catálogo de productos por tonelaje, combustible y origen</div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Unidades Vendidas por Tipo de Vehículo</h3>
+        <div class="chart-wrap"><canvas id="chartTipos"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Distribución por Combustible</h3>
+        <div class="chart-wrap"><canvas id="chartCombustible"></canvas></div>
+      </div>
+    </div>
+    <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:var(--blue-light)">100%</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Origen China (SINOTRUK/Sunward)</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:var(--green)">20</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Agencias activas en Ecuador</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:var(--amber)">6</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Marcas en portafolio</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:var(--purple)">2.5T–48T</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Rango de tonelaje cubierto</div>
+      </div>
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:var(--cyan)">EV + Híbrido</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:4px">Nuevas líneas emergentes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- OPENCLAW PROPUESTAS -->
+<div class="section" style="background:var(--bg2)">
+  <div class="section-inner">
+    <div class="section-title">🤖 Cómo OpenClaw IA Puede Transformar Vehicentro</div>
+    <div class="section-sub">Propuestas concretas de automatización e inteligencia artificial basadas en el análisis de datos reales</div>
+
+    <div class="proposals">
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 01 · Prioridad CRÍTICA</div>
+        <div class="proposal-title">Sistema Anti-Cancelación Inteligente</div>
+        <div class="proposal-text">La tasa del 65.9% de cancelación representa $7.81M perdidos. Un agente OpenClaw monitorea en tiempo real cada venta registrada, detecta patrones de riesgo (vendedor, región, modelo) y activa seguimiento automático via WhatsApp/email al cliente dentro de las primeras 2 horas post-registro. Meta: reducir cancelación al 40%.</div>
+        <span class="proposal-tag">+$3.2M revenue potencial</span>
+      </div>
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 02 · Prioridad ALTA</div>
+        <div class="proposal-title">Dashboard de Ventas en Tiempo Real</div>
+        <div class="proposal-text">Automatizar la conexión con el Google Sheet de ventas para generar este dashboard de forma automática cada día. Alertas proactivas al gerente comercial cuando una agencia o vendedor cae por debajo del benchmark. Reportes semanales PDF generados sin intervención humana.</div>
+        <span class="proposal-tag">Ahorro: 20h/semana analista</span>
+      </div>
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 03 · Prioridad ALTA</div>
+        <div class="proposal-title">Lead Scoring & Segmentación de Clientes</div>
+        <div class="proposal-text">Usando ML sobre los datos históricos de ventas (actividad económica, provincia, tonelaje requerido), OpenClaw predice qué clientes tienen mayor probabilidad de cerrar. Prioriza la agenda de cada vendedor automáticamente. Detecta clientes de alto valor (minería, construcción) para escalado a account managers.</div>
+        <span class="proposal-tag">Incremento cierre estimado +25%</span>
+      </div>
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 04 · Prioridad MEDIA</div>
+        <div class="proposal-title">Agente de Cotización Automática</div>
+        <div class="proposal-text">Chatbot en el sitio web vehicentro.com que calcula cotizaciones en tiempo real según tonelaje, uso y presupuesto del cliente. Captura el lead, lo clasifica y lo asigna al vendedor regional más cercano. Integración directa con el sistema de ventas vía API.</div>
+        <span class="proposal-tag">Atención 24/7 sin costo adicional</span>
+      </div>
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 05 · Prioridad MEDIA</div>
+        <div class="proposal-title">Inteligencia Competitiva Automatizada</div>
+        <div class="proposal-text">Agente OpenClaw monitorea semanalmente los precios, modelos y campañas de la competencia (Kenworth, Freightliner, Hino). Analiza menciones en redes sociales y medios. Genera briefing semanal de mercado para el equipo directivo sin intervención manual.</div>
+        <span class="proposal-tag">Ventaja competitiva estratégica</span>
+      </div>
+
+      <div class="proposal">
+        <div class="proposal-num">Propuesta 06 · Prioridad MEDIA</div>
+        <div class="proposal-title">Programa de Fidelización Hiper-Personalizado</div>
+        <div class="proposal-text">Para clientes corporativos con 2+ compras, OpenClaw genera propuestas de renovación/expansión de flota personalizadas. Analiza el historial de compras, predice cuándo necesitarán renovar y genera una propuesta comercial con el modelo más adecuado, enviada automáticamente por WhatsApp.</div>
+        <span class="proposal-tag">Recompra: +40% estimado</span>
+      </div>
+
+    </div>
+
+    <!-- ROI Summary -->
+    <div style="margin-top:32px;background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(6,182,212,.08));
+      border:1px solid rgba(37,99,235,.3);border-radius:16px;padding:32px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:700;
+        color:var(--white);margin-bottom:20px">📈 ROI Estimado de Implementación OpenClaw</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px">
+        <div style="text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--green)">$3.2M+</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Revenue recuperado (anti-cancelación)</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--blue-light)">80h</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Horas/mes ahorradas en reportes</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--amber)">24/7</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Atención al cliente automatizada</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--purple)">+25%</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Tasa de cierre estimada</div>
+        </div>
+        <div style="text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--cyan)">3-6</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:4px">Meses de payback</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 <span>Vehicentro</span> · Dashboard generado con OpenClaw IA · Datos: Febrero 2026</div>
+  <div style="opacity:.5">Built by Tony Cross 🐕‍🦺 · Felipe Salgado</div>
+</footer>
+
+<script>
+const COLORS = ['#2563eb','#06b6d4','#10b981','#f59e0b','#f43f5e','#8b5cf6','#ec4899','#84cc16','#f97316','#14b8a6'];
+const defaults = {
+  plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},
+  scales:{x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},
+          y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}}}
+};
+
+// SEGMENTOS
+new Chart(document.getElementById('chartSegmento'),{type:'doughnut',
+  data:{labels:['PESADOS ($4.70M)','MAQUINARIA ($1.05M)','LIVIANOS ($0.82M)'],
+    datasets:[{data:[4703261,1050973,822710],backgroundColor:['#2563eb','#10b981','#f59e0b'],
+      borderWidth:0,hoverOffset:8}]},
+  options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},cutout:'65%',maintainAspectRatio:false}});
+
+// MODELOS
+new Chart(document.getElementById('chartModelos'),{type:'bar',
+  data:{
+    labels:['Volqueta T7H 20M3','Excavadora SWE375F','Cabezal C7H-540 OR','Bolden 4x4','Cabezal T7H-390 42T','Excavadora SWE210','Cabezal C7H-540','Cabezal T7H-430 45T','Mula T5G 19.5T','Mixer T7H'],
+    datasets:[{data:[959442,742144,737045,328790,328640,308829,305491,258271,248610,202990],
+      backgroundColor:COLORS,borderRadius:6,borderSkipped:false}]},
+  options:{...defaults,indexAxis:'y',maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:'#64748b',callback:v=>'$'+Math.round(v/1000)+'K'},grid:{color:'rgba(255,255,255,.04)'}},
+            y:{ticks:{color:'#94a3b8',font:{size:10}},grid:{display:false}}}}});
+
+// PROVINCIAS
+new Chart(document.getElementById('chartProvincias'),{type:'bar',
+  data:{
+    labels:['El Oro','Zamora Ch.','Guayas','Pichincha','Pastaza','Los Ríos','Tungurahua','Sto. Dom.'],
+    datasets:[{data:[1509219,1319705,974222,869114,594616,345600,297933,267663],
+      backgroundColor:COLORS,borderRadius:6}]},
+  options:{...defaults,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{color:'#64748b',font:{size:9}},grid:{display:false}},
+            y:{ticks:{color:'#64748b',callback:v=>'$'+Math.round(v/1000)+'K'},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+// MARCAS
+new Chart(document.getElementById('chartMarcas'),{type:'doughnut',
+  data:{labels:['Sinotruk Camiones (65)','Sinotruk Camionetas (17)','Sunward Maquinaria (5)','Lynk & Co (5)','Sinotruk Autos (5)','Keyton EV (2)'],
+    datasets:[{data:[65,17,5,5,5,2],backgroundColor:COLORS,borderWidth:0,hoverOffset:8}]},
+  options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},cutout:'60%',maintainAspectRatio:false}});
+
+// ESTADOS
+new Chart(document.getElementById('chartEstados'),{type:'doughnut',
+  data:{labels:['Vigentes (99)','Canceladas (191)','Devoluciones (10)'],
+    datasets:[{data:[99,191,10],backgroundColor:['#10b981','#f43f5e','#f59e0b'],
+      borderWidth:0,hoverOffset:8}]},
+  options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},cutout:'65%',maintainAspectRatio:false}});
+
+// TIPOS
+new Chart(document.getElementById('chartTipos'),{type:'pie',
+  data:{labels:['Camión','Camioneta DC','Cabezal','Volqueta','Excavadora','Jeep/SUV','Mixer','Furgoneta EV'],
+    datasets:[{data:[28,19,16,14,5,8,2,2],backgroundColor:COLORS,borderWidth:0,hoverOffset:6}]},
+  options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},maintainAspectRatio:false}});
+
+// COMBUSTIBLE
+new Chart(document.getElementById('chartCombustible'),{type:'doughnut',
+  data:{labels:['Diesel (87)','Eléctrico (7)','Gasolina (5)'],
+    datasets:[{data:[87,7,5],backgroundColor:['#2563eb','#10b981','#f59e0b'],borderWidth:0,hoverOffset:8}]},
+  options:{plugins:{legend:{labels:{color:'#94a3b8',font:{size:11}}}},cutout:'60%',maintainAspectRatio:false}});
+
+// BAR AGENCIAS
+const agData=[
+  ['YANTZAZA',1526375,1526375],['MACHALA',920469,1526375],
+  ['GYE JUAN TANCA',652185,1526375],['AMBATO FICOA',644496,1526375],
+  ['CUENCA',499690,1526375],['GYE SAMBORONDÓN',442778,1526375],
+  ['QUITO PIFO',383941,1526375],['QUITO EL COLIBRÍ',376730,1526375],
+  ['QUITO SUR',270803,1526375],['CORPORATIVO JTM',165980,1526375]
+];
+const barAg = document.getElementById('barAgencias');
+agData.forEach(([name,val,max],i)=>{
+  const pct = (val/max*100).toFixed(0);
+  barAg.innerHTML += `<div class="bar-item">
+    <div class="bar-label"><span>${name}</span><span>$${Math.round(val/1000)}K</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${COLORS[i%COLORS.length]}"></div></div>
+  </div>`;
+});
+
+// BAR VENDEDORES
+const vendData=[
+  ['R. Peñarreta Apolo',1004825,1004825,12],
+  ['C. Montenegro A.',594616,1004825,4],
+  ['J. Zambrano M.',500000,1004825,2],
+  ['W. Zumba Álvarez',374970,1004825,3],
+  ['L. Contreras Z.',362630,1004825,5],
+  ['T. Aguilar S.',267670,1004825,4],
+  ['J. Iturralde Z.',232107,1004825,6],
+  ['V. Vintimilla V.',210671,1004825,5],
+];
+const barVend = document.getElementById('barVendedores');
+vendData.forEach(([name,val,max,cant],i)=>{
+  const pct = (val/max*100).toFixed(0);
+  barVend.innerHTML += `<div class="bar-item">
+    <div class="bar-label"><span>${name} <span style="color:var(--muted);font-size:.68rem">(${cant} ventas)</span></span><span>$${Math.round(val/1000)}K</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${COLORS[i%COLORS.length]}"></div></div>
+  </div>`;
+});
+</script>
+</body>
+</html>
